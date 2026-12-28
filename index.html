@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Política de seguridad básica para contenido -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https:;">
+    <title>Consulta</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card-custom {
+            width: 100%;
+            max-width: 480px;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .logo-img {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 1.5rem;
+        }
+        .hidden-view {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container main-container">
+        <div class="card card-custom p-4 p-md-5 text-center bg-white">
+            
+            <!-- LOGO PRINCIPAL (Visible en ambas vistas) -->
+            <div>
+                <!-- Reemplaza el src por el nombre de tu archivo de logo (ej: "logo.png") -->
+                <img src="https://placehold.co/300x100/212529/FFFFFF?text=TU+LOGO" alt="Logo Principal" class="logo-img">
+            </div>
+
+            <!-- VISTA 1: Búsqueda -->
+            <div id="vista-busqueda">
+                <form id="form-consulta" novalidate>
+                    <div class="mb-3">
+                        <input 
+                            type="text" 
+                            class="form-control form-control-lg text-center" 
+                            id="campo-texto" 
+                            placeholder="Escribe aquí tu Nombre..." 
+                            maxlength="50"
+                            autocomplete="off"
+                            required>
+                        <div class="invalid-feedback">
+                            Por favor, ingresa un texto válido (solo letras, números y espacios).
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark btn-lg">Búsqueda</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- VISTA 2: Resultado -->
+            <div id="vista-resultado" class="hidden-view">
+                <div class="py-3">
+                    <!-- Aquí se inyecta de forma segura el texto ingresado -->
+                    <h2 id="texto-mostrado" class="fw-bold text-dark mb-2"></h2>
+                    <!-- Frase a continuación -->
+                    <p id="frase-resultado" class="text-muted fs-5 mb-4">
+                        Te estamos buscando bandolero
+                    </p>
+                </div>
+                <div class="d-grid">
+                    <button type="button" id="btn-volver" class="btn btn-outline-secondary">Nueva búsqueda</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('form-consulta');
+            const inputTexto = document.getElementById('campo-texto');
+            const vistaBusqueda = document.getElementById('vista-busqueda');
+            const vistaResultado = document.getElementById('vista-resultado');
+            const textoMostrado = document.getElementById('texto-mostrado');
+            const btnVolver = document.getElementById('btn-volver');
+
+            // Expresión regular de seguridad: permite letras (incluyendo tildes y ñ), números y espacios
+            const regexSeguro = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]+$/;
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Limpieza de espacios en los extremos
+                const valorLimpio = inputTexto.value.trim();
+
+                // Validación de seguridad antes de pasar a la segunda vista
+                if (valorLimpio.length === 0 || !regexSeguro.test(valorLimpio)) {
+                    inputTexto.classList.add('is-invalid');
+                    return;
+                }
+
+                inputTexto.classList.remove('is-invalid');
+
+                // Seguridad XSS: usar textContent en lugar de innerHTML
+                // Esto asegura que cualquier intento de código se trate solo como texto plano
+                textoMostrado.textContent = valorLimpio;
+
+                // Cambiar de vista
+                vistaBusqueda.classList.add('hidden-view');
+                vistaResultado.classList.remove('hidden-view');
+            });
+
+            // Quitar estado de error mientras el usuario escribe
+            inputTexto.addEventListener('input', () => {
+                if (inputTexto.classList.contains('is-invalid')) {
+                    inputTexto.classList.remove('is-invalid');
+                }
+            });
+
+            // Botón para regresar a la Vista 1
+            btnVolver.addEventListener('click', () => {
+                inputTexto.value = '';
+                vistaResultado.classList.add('hidden-view');
+                vistaBusqueda.classList.remove('hidden-view');
+                inputTexto.focus();
+            });
+        });
+    </script>
+</body>
+</html>
