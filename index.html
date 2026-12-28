@@ -3,146 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Política de seguridad básica para contenido -->
+    <!-- Política de seguridad básica -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https:;">
-    <title>Consulta</title>
+    <title>Búsqueda</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
-            background-color: #f8f9fa;
+            /* Imagen de fondo cubriendo toda la pantalla */
+            background-image: url('9.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            position: relative;
+        }
+
+        /* Capa sutil para mejorar el contraste del logo y la tarjeta */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            z-index: 0;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
         }
-        .main-container {
-            flex: 1;
-            display: flex;
+
+        /* Logo superior centrado (visible en ambas vistas) */
+        .logo-container {
+            margin-top: 1rem;
+            margin-bottom: auto;
+            text-align: center;
+        }
+
+        .logo-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background: rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
         }
-        .card-custom {
+
+        .logo-circle img {
             width: 100%;
-            max-width: 480px;
-            border: none;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Tarjeta central con efecto glassmorphism oscuro */
+        .glass-card {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(15, 32, 30, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            margin-bottom: auto;
         }
-        .logo-img {
-            max-width: 150px;
-            height: auto;
-            margin-bottom: 1.5rem;
-        }
-        .hidden-view {
-            display: none !important;
-        }
-    </style>
-</head>
-<body>
 
-    <div class="container main-container">
-        <div class="card card-custom p-4 p-md-5 text-center bg-white">
+        .view-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
             
-            <!-- LOGO PRINCIPAL (Visible en ambas vistas) -->
-            <div>
-                <!-- Reemplaza el src por el nombre de tu archivo de logo (ej: "logo.png") -->
-                <img src="https://placehold.co/300x100/212529/FFFFFF?text=TU+LOGO" alt="Logo Principal" class="logo-img">
-            </div>
-
-            <!-- VISTA 1: Búsqueda -->
-            <div id="vista-busqueda">
-                <form id="form-consulta" novalidate>
-                    <div class="mb-3">
-                        <input 
-                            type="text" 
-                            class="form-control form-control-lg text-center" 
-                            id="campo-texto" 
-                            placeholder="Escribe aquí tu Nombre..." 
-                            maxlength="50"
-                            autocomplete="off"
-                            required>
-                        <div class="invalid-feedback">
-                            Por favor, ingresa un texto válido (solo letras, números y espacios).
-                        </div>
-                    </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-dark btn-lg">Búsqueda</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- VISTA 2: Resultado -->
-            <div id="vista-resultado" class="hidden-view">
-                <div class="py-3">
-                    <!-- Aquí se inyecta de forma segura el texto ingresado -->
-                    <h2 id="texto-mostrado" class="fw-bold text-dark mb-2"></h2>
-                    <!-- Frase a continuación -->
-                    <p id="frase-resultado" class="text-muted fs-5 mb-4">
-                        Te estamos buscando bandolero
-                    </p>
-                </div>
-                <div class="d-grid">
-                    <button type="button" id="btn-volver" class="btn btn-outline-secondary">Nueva búsqueda</button>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- Bootstrap 5 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('form-consulta');
-            const inputTexto = document.getElementById('campo-texto');
-            const vistaBusqueda = document.getElementById('vista-busqueda');
-            const vistaResultado = document.getElementById('vista-resultado');
-            const textoMostrado = document.getElementById('texto-mostrado');
-            const btnVolver = document.getElementById('btn-volver');
-
-            // Expresión regular de seguridad: permite letras (incluyendo tildes y ñ), números y espacios
-            const regexSeguro = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]+$/;
-
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                
-                // Limpieza de espacios en los extremos
-                const valorLimpio = inputTexto.value.trim();
-
-                // Validación de seguridad antes de pasar a la segunda vista
-                if (valorLimpio.length === 0 || !regexSeguro.test(valorLimpio)) {
-                    inputTexto.classList.add('is-invalid');
-                    return;
-                }
-
-                inputTexto.classList.remove('is-invalid');
-
-                // Seguridad XSS: usar textContent en lugar de innerHTML
-                // Esto asegura que cualquier intento de código se trate solo como texto plano
-                textoMostrado.textContent = valorLimpio;
-
-                // Cambiar de vista
-                vistaBusqueda.classList.add('hidden-view');
-                vistaResultado.classList.remove('hidden-view');
-            });
-
-            // Quitar estado de error mientras el usuario escribe
-            inputTexto.addEventListener('input', () => {
-                if (inputTexto.classList.contains('is-invalid')) {
-                    inputTexto.classList.remove('is-invalid');
-                }
-            });
-
-            // Botón para regresar a la Vista 1
-            btnVolver.addEventListener('click', () => {
-                inputTexto.value = '';
-                vistaResultado.classList.add('hidden-view');
-                vistaBusqueda.classList.remove('hidden-view');
-                inputTexto.focus();
-            });
-        });
-    </script>
-</body>
-</html>
